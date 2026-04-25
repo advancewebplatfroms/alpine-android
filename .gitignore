@@ -1,0 +1,36 @@
+# Android build outputs
+app/build/
+build/
+.gradle/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+captures/
+
+# Keystore files
+*.jks
+*.keystore
+
+# APK / AAB
+*.apk
+*.aab
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AVF stubs (generated/pulled from device)
+avf-stubs/
+
+# Build image outputs (large binary artifacts)
+build-image-alpine/output/
+
+# Logs
+*.log
+
+.claude
+.android-sdk/

@@ -1,0 +1,44 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 4,
+    "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["cpu", "memory", "network", "tray"],
+
+    "sway/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "format": "{name}"
+    },
+    "sway/mode": {
+        "format": "<span style='italic'>{}</span>"
+    },
+    "sway/window": {
+        "max-length": 50
+    },
+    "clock": {
+        "timezone": "UTC",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt>{calendar}</tt>",
+        "format": " {:%H:%M  %a %d %b}"
+    },
+    "cpu": {
+        "format": " {usage}%",
+        "tooltip": false,
+        "interval": 2
+    },
+    "memory": {
+        "format": " {used:.1f}G",
+        "interval": 5
+    },
+    "network": {
+        "format-ethernet": " {ipaddr}",
+        "format-disconnected": "⚠ No Network",
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}"
+    },
+    "tray": {
+        "spacing": 8,
+        "icon-size": 18
+    }
+}

@@ -1,0 +1,82 @@
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "Noto Sans", "DejaVu Sans", sans-serif;
+    font-size: 13px;
+    min-height: 0;
+    color: #cdd6f4;
+}
+
+window#waybar {
+    background-color: rgba(30, 30, 46, 0.96);
+    border-bottom: 2px solid #313244;
+}
+
+#workspaces button {
+    padding: 0 10px;
+    color: #6c7086;
+    background: transparent;
+}
+
+#workspaces button:hover {
+    background: rgba(203, 166, 247, 0.15);
+    color: #cdd6f4;
+}
+
+#workspaces button.focused {
+    color: #cba6f7;
+    border-bottom: 2px solid #cba6f7;
+}
+
+#workspaces button.urgent {
+    color: #f38ba8;
+}
+
+#mode {
+    background-color: #f38ba8;
+    color: #1e1e2e;
+    padding: 0 8px;
+}
+
+#window {
+    color: #a6adc8;
+    padding: 0 8px;
+}
+
+#clock {
+    color: #89b4fa;
+    font-weight: bold;
+    padding: 0 12px;
+}
+
+#cpu {
+    color: #a6e3a1;
+    padding: 0 8px;
+}
+
+#memory {
+    color: #fab387;
+    padding: 0 8px;
+}
+
+#network {
+    color: #89dceb;
+    padding: 0 8px;
+}
+
+#network.disconnected {
+    color: #f38ba8;
+}
+
+#tray {
+    padding: 0 8px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: #f38ba8;
+}

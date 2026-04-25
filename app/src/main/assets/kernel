@@ -1,0 +1,1 @@
+# Placeholder — pull from device: adb pull /apex/com.android.virt/etc/microdroid_kernel app/src/main/assets/kernel

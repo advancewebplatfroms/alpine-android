@@ -1,0 +1,40 @@
+#!/sbin/openrc-run
+
+description="XFCE desktop session via Xvnc"
+command="/usr/local/bin/start-xfce.sh"
+command_user="alpine"
+command_background=true
+pidfile="/run/xfce-session.pid"
+output_log="/tmp/xfce.log"
+error_log="/tmp/xfce.log"
+
+depend() {
+    after seatd dbus vnc-vsock
+}
+
+start_pre() {
+    # Expand filesystem to fill the block device if storage was enlarged from Android side
+    # resize2fs is idempotent — no-op if filesystem already fills the device
+    /usr/sbin/resize2fs /dev/vda 2>/tmp/resize2fs.log || true
+
+    local uid=$(id -u alpine 2>/dev/null || echo 1001)
+    mkdir -p /run/user/${uid}
+    chown alpine:alpine /run/user/${uid}
+    chmod 700 /run/user/${uid}
+    # Ensure home dir itself is owned by alpine (not root)
+    chown alpine:alpine /home/alpine
+    # Create XDG dirs as root then hand to alpine — mkdir as alpine often fails
+    mkdir -p /home/alpine/.cache/fontconfig
+    mkdir -p /home/alpine/.local/share/applications
+    mkdir -p /home/alpine/.config/xfce4
+    mkdir -p /home/alpine/.config/Thunar
+    # XDG user dirs — xdesktop tries to create these, fails if owned by root
+    mkdir -p /home/alpine/Desktop /home/alpine/Downloads /home/alpine/Documents \
+             /home/alpine/Pictures /home/alpine/Music /home/alpine/Videos
+    chown -R alpine:alpine /home/alpine/.cache /home/alpine/.local /home/alpine/.config \
+                           /home/alpine/Desktop /home/alpine/Downloads \
+                           /home/alpine/Documents /home/alpine/Pictures \
+                           /home/alpine/Music /home/alpine/Videos
+    # Fix DRM device permissions
+    chmod 666 /dev/dri/renderD128 /dev/dri/card0 2>/dev/null || true
+}

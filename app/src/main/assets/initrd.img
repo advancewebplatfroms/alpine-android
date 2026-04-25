@@ -1,0 +1,1 @@
+# Placeholder — pull from device: adb pull /apex/com.android.virt/etc/microdroid_initrd_normal_vm.img app/src/main/assets/initrd.img

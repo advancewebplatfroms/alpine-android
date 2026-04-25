@@ -1,0 +1,93 @@
+FROM alpine:3.21
+
+# Enable community repo (sway, wayvnc, foot live there)
+RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.21/main" > /etc/apk/repositories && \
+    echo "https://dl-cdn.alpinelinux.org/alpine/v3.21/community" >> /etc/apk/repositories && \
+    apk update
+
+# Core system
+RUN apk add --no-cache \
+    openrc \
+    busybox-openrc \
+    busybox-syslogd \
+    dbus \
+    dbus-openrc \
+    eudev \
+    eudev-openrc \
+    shadow \
+    sudo \
+    bash \
+    socat \
+    iproute2 \
+    ifupdown-ng \
+    curl \
+    ca-certificates
+
+# Seat management (replaces systemd-logind for Wayland DRM access)
+RUN apk add --no-cache seatd seatd-openrc
+
+# Wayland compositor + VNC
+RUN apk add --no-cache \
+    sway \
+    wayvnc \
+    xwayland \
+    foot \
+    mesa-dri-gallium \
+    mesa-egl \
+    mesa-gles \
+    libgl \
+    font-noto \
+    font-noto-cjk \
+    ttf-dejavu
+
+# Create user 'alpine' at UID/GID 1001 (matches ferrochrome convention)
+RUN addgroup -g 1001 alpine && \
+    adduser -D -u 1001 -G alpine -s /bin/sh -h /home/alpine alpine && \
+    echo "alpine:alpine" | chpasswd && \
+    adduser alpine wheel && \
+    adduser alpine video && \
+    adduser alpine render && \
+    adduser alpine input && \
+    adduser alpine audio && \
+    adduser alpine seat && \
+    echo "alpine ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Network: DHCP on enp0s10 via udhcpc (busybox)
+RUN echo "auto lo" > /etc/network/interfaces && \
+    echo "iface lo inet loopback" >> /etc/network/interfaces && \
+    echo "auto enp0s10" >> /etc/network/interfaces && \
+    echo "iface enp0s10 inet dhcp" >> /etc/network/interfaces
+
+# OpenRC services
+COPY services/vnc-vsock      /etc/init.d/vnc-vsock
+COPY services/status-stream  /etc/init.d/status-stream
+COPY services/sway-session   /etc/init.d/sway-session
+RUN chmod +x /etc/init.d/vnc-vsock /etc/init.d/status-stream /etc/init.d/sway-session
+
+# Helper scripts
+COPY scripts/sway-wrapper.sh    /usr/local/bin/sway-wrapper.sh
+COPY scripts/start-wayvnc.sh   /usr/local/bin/start-wayvnc.sh
+RUN chmod +x /usr/local/bin/sway-wrapper.sh /usr/local/bin/start-wayvnc.sh
+
+# Sway config
+RUN mkdir -p /home/alpine/.config/sway
+COPY config/sway-config /home/alpine/.config/sway/config
+RUN chown -R alpine:alpine /home/alpine/.config
+
+# Enable services at default runlevel
+RUN rc-update add syslog default && \
+    rc-update add dbus default && \
+    rc-update add seatd default && \
+    rc-update add networking default && \
+    rc-update add vnc-vsock default && \
+    rc-update add status-stream default && \
+    rc-update add sway-session default
+
+# Set hostname
+RUN echo "linux-desktop" > /etc/hostname
+
+# Allow wheel group sudo without password (already done above)
+# Make /run/openrc writable at boot — openrc needs this
+RUN mkdir -p /run/openrc && touch /run/openrc/.placeholder
+
+CMD ["/sbin/init"]

@@ -1,0 +1,11 @@
+#!/sbin/openrc-run
+
+description="VM status stream over vsock:5902"
+command="/usr/bin/socat"
+command_args="VSOCK-LISTEN:5902,reuseaddr,fork SYSTEM:'tail -F /tmp/xfce.log /tmp/xvnc.log 2>/dev/null'"
+command_background=true
+pidfile="/run/status-stream.pid"
+
+depend() {
+    after syslog
+}

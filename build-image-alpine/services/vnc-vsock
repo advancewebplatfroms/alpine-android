@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+
+description="VNC vsock bridge (socat VSOCK:5900 → TCP:5900)"
+command="/usr/bin/socat"
+command_args="VSOCK-LISTEN:5900,reuseaddr,fork TCP:127.0.0.1:5900"
+command_background=true
+pidfile="/run/vnc-vsock.pid"
+output_log="/var/log/vnc-vsock.log"
+error_log="/var/log/vnc-vsock.log"
+
+depend() {
+    after seatd
+}

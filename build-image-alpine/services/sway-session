@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+
+description="Sway Wayland compositor session"
+command="/usr/local/bin/sway-wrapper.sh"
+command_user="alpine"
+command_background=true
+pidfile="/run/sway-session.pid"
+output_log="/tmp/sway.log"
+error_log="/tmp/sway.log"
+
+depend() {
+    after seatd dbus vnc-vsock
+}
+
+start_pre() {
+    # Create XDG_RUNTIME_DIR for alpine user
+    local uid=$(id -u alpine 2>/dev/null || echo 1001)
+    mkdir -p /run/user/${uid}
+    chown alpine:alpine /run/user/${uid}
+    chmod 700 /run/user/${uid}
+    # Ensure alpine is in seat group
+    adduser alpine seat 2>/dev/null || true
+    # Fix DRM device permissions — udev may not be running at boot,
+    # leaving card0/renderD128 as root:root 0600. We run as root here so chmod always works.
+    chmod 666 /dev/dri/renderD128 /dev/dri/card0 2>/dev/null || true
+}
